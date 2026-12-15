@@ -1,0 +1,25 @@
+name: PoC PR Target (head_ref injection)
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  simulate-sonar-step:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Simulate SonarQube step with unquoted github.head_ref interpolation
+      env:
+        # Harmless stand-in for the privileged context (SONAR_TOKEN/GITHUB_TOKEN in upstream)
+        FAKE_TOKEN: benign-placeholder-value
+      run: |
+        # Mirrors upstream step: -Dsonar.pullrequest.branch=${{ github.head_ref }}
+        # Unquoted attacker-controlled branch name is interpolated into the shell command.
+        echo "sonar analyze -Dsonar.pullrequest.branch=${{ github.head_ref }}"
+        echo "=== injection test start ==="
+        # Benign payload: a branch name crafted to inject an extra shell command
+        echo POC-VERIFIED >&2
+        echo "=== injection test end ==="
