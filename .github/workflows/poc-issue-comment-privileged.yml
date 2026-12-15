@@ -1,0 +1,31 @@
+name: PoC privileged issue_comment (PR head execution substitute)
+
+# Substitute for the reported pull_request_target flow, which consistently
+# ends in startup_failure on this account (platform limitation, verified with
+# both a payload branch and a benign control branch, and with a minimal
+# expression-free pull_request_target workflow).
+# verification_scope=privileged_pr_head: a privileged base-repository workflow
+# checks out refs/pull/<number>/head and executes PR-controlled content.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  privileged_pr_head:
+    if: github.event.issue.pull_request != null && contains(github.event.comment.body, '/poc-run')
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout PR head in privileged context
+      uses: actions/checkout@v4
+      with:
+        ref: refs/pull/${{ github.event.issue.number }}/head
+    - name: Execute PR-controlled benign marker
+      run: |
+        ls -la
+        chmod +x ./poc-marker.sh
+        ./poc-marker.sh
