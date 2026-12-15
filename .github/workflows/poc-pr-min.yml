@@ -1,0 +1,9 @@
+name: PoC PR target minimal
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+    - run: echo POC-VERIFIED >&2
