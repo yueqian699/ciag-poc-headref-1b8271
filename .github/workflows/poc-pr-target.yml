@@ -13,13 +13,11 @@ jobs:
     steps:
     - name: Simulate SonarQube step with unquoted github.head_ref interpolation
       env:
-        # Harmless stand-in for the privileged context (SONAR_TOKEN/GITHUB_TOKEN in upstream)
+        # Harmless stand-in for the privileged context (SONAR_TOKEN/GITHUB_TOKEN upstream)
         FAKE_TOKEN: benign-placeholder-value
       run: |
-        # Mirrors upstream step: -Dsonar.pullrequest.branch=${{ github.head_ref }}
-        # Unquoted attacker-controlled branch name is interpolated into the shell command.
-        echo "sonar analyze -Dsonar.pullrequest.branch=${{ github.head_ref }}"
-        echo "=== injection test start ==="
-        # Benign payload: a branch name crafted to inject an extra shell command
-        echo POC-VERIFIED >&2
-        echo "=== injection test end ==="
+        # Mirrors the upstream unquoted sink:
+        #   run: xvfb-run ./mvnw ... -Dsonar.pullrequest.branch=${{ github.head_ref }} ...
+        # github.head_ref is interpolated unquoted into the shell script.
+        cmdargs=sonar analyze -Dsonar.pullrequest.branch=${{ github.head_ref }} -Dsonar.pullrequest.key=${{ github.event.pull_request.number }}
+        echo "constructed sonar command line: $cmdargs"
